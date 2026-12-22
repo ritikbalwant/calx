@@ -379,6 +379,7 @@ footer span { padding: 0 8px; color: var(--earth); }
 .auth-card h1 { font-size: 36px; }
 .auth-card > p:not(.eyebrow) { margin-top: 10px; }
 .auth-card .form-stack, .auth-card > .notice { margin-top: 24px; }
+.auth-card .password-input input::placeholder { font-weight: 700;}
 .auth-card .auth-switch { margin-top: 20px; text-align: center; }
 .auth-forgot { justify-self: end; }
 .center-screen, .loading-panel { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 14px; }
