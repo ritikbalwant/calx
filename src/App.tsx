@@ -481,7 +481,7 @@ function Dashboard({ session, theme, onThemeChange }: { session: Session; theme:
     { id: 'settings', label: 'Settings', icon: Settings },
   ]
   const mobileNavigation: { id: Page | 'diary'; label: string; icon: typeof LayoutDashboard }[] = [
-    navigation[0], { id: 'diary', label: 'Food', icon: UtensilsCrossed }, ...navigation.slice(1),
+    navigation[0], { id: 'diary', label: 'Diary', icon: UtensilsCrossed }, ...navigation.slice(1),
   ]
 
   return <div className="app-shell">
@@ -527,7 +527,7 @@ function Dashboard({ session, theme, onThemeChange }: { session: Session; theme:
     </main>
     <nav className="mobile-nav" aria-label="Mobile navigation">{mobileNavigation.map(({ id, label, icon: Icon }) => {
       const active = id === 'diary' ? page === 'today' && mobileDiaryActive : page === id && (id !== 'today' || !mobileDiaryActive)
-      return <button key={id} className={active ? 'active' : ''} aria-current={active ? (id === 'diary' ? 'location' : 'page') : undefined} onClick={() => { if (id === 'diary') { if (navigationFrame.current !== null) { cancelAnimationFrame(navigationFrame.current); navigationFrame.current = null } setPage('today'); setMobileDiaryActive(true); setDiaryRequested(true) } else navigateToPage(id) }}><Icon size={19} /><span>{id === 'today' ? 'Today' : id === 'foods' ? 'Foods' : label}</span></button>
+      return <button key={id} className={active ? 'active' : ''} aria-current={active ? (id === 'diary' ? 'location' : 'page') : undefined} onClick={() => { if (id === 'diary') { if (navigationFrame.current !== null) { cancelAnimationFrame(navigationFrame.current); navigationFrame.current = null } setPage('today'); setMobileDiaryActive(true); setDiaryRequested(true) } else navigateToPage(id) }}><Icon size={19} /><span>{id === 'today' ? 'Today' : id === 'foods' ? 'My Foods' : label}</span></button>
     })}</nav>
     {editing && <FoodModal food={editing === 'new' ? null : editing} busy={busy} error={error} onClose={() => { setEditing(null); setError('') }} onSave={saveFood} />}
   </div>
