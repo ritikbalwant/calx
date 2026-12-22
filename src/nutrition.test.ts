@@ -32,28 +32,27 @@ describe('nutrition calculations', () => {
     expect(goalStreak(dailyGoalProgress(entries, { calories: 100, protein: 11 }), '2026-01-03')).toBe(0)
   })
 
-  it('starts on December 20, 2026 and keeps future days blank', () => {
-    const entries = [entry('2026-12-19'), entry('2026-12-20', 'eaten', 1.5), entry('2026-12-21', 'planned', 10), entry('2026-12-22')]
+  it('shows the calendar year and keeps future days blank', () => {
+    const entries = [entry('2027-12-19'), entry('2027-12-20', 'eaten', 1.5), entry('2027-12-21', 'planned', 10), entry('2027-12-22')]
     const progress = dailyGoalProgress(entries, { calories: 100, protein: 20 })
-    const days = goalCalendarDays(progress, '2026-12-21')
+    const days = goalCalendarDays(progress, '2027-12-21')
     expect(days).toHaveLength(365)
-    expect(days[0]).toMatchObject({ date: '2026-12-20', logged: true, caloriesMet: true, proteinMet: false, totals: { calories: 150, protein: 15 } })
-    expect(days[1]).toMatchObject({ date: '2026-12-21', logged: false })
-    expect(days[2]).toMatchObject({ date: '2026-12-22', logged: false, caloriesMet: false, proteinMet: false })
-    expect(days[364].date).toBe('2027-12-19')
-    expect(goalCalendarDays(progress, '2026-12-19')[0]).toMatchObject({ date: '2026-12-20', logged: false })
+    expect(days[0].date).toBe('2027-01-01')
+    expect(days.find((day) => day.date === '2027-12-20')).toMatchObject({ logged: true, caloriesMet: true, proteinMet: false, totals: { calories: 150, protein: 15 } })
+    expect(days.find((day) => day.date === '2027-12-21')).toMatchObject({ logged: false })
+    expect(days.find((day) => day.date === '2027-12-22')).toMatchObject({ logged: false, caloriesMet: false, proteinMet: false })
+    expect(days[364].date).toBe('2027-12-31')
   })
 
-  it('rolls forward only after the first 365 days, including across leap day', () => {
+  it('switches years on January 1 and includes leap day', () => {
     const progress = new Map()
-    expect(goalCalendarDays(progress, '2027-12-19')[0].date).toBe('2026-12-20')
-    const rolling = goalCalendarDays(progress, '2027-12-20')
-    expect(rolling[0].date).toBe('2026-12-21')
-    expect(rolling[364].date).toBe('2027-12-20')
+    expect(goalCalendarDays(progress, '2026-12-22')[0].date).toBe('2027-01-01')
+    expect(goalCalendarDays(progress, '2027-12-31')[0].date).toBe('2027-01-01')
+    expect(goalCalendarDays(progress, '2028-01-01')[0].date).toBe('2028-01-01')
     const leap = goalCalendarDays(progress, '2028-03-01')
-    expect(leap).toHaveLength(365)
-    expect(leap[0].date).toBe('2027-03-03')
-    expect(leap[364].date).toBe('2028-03-01')
+    expect(leap).toHaveLength(366)
+    expect(leap[0].date).toBe('2028-01-01')
+    expect(leap[365].date).toBe('2028-12-31')
     expect(leap.some((day) => day.date === '2028-02-29')).toBe(true)
   })
 

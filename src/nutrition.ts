@@ -48,10 +48,10 @@ export function dailyGoalProgress(entries: Entry[], goals: Goals): Map<string, G
 }
 
 export function goalCalendarDays(progress: ReadonlyMap<string, GoalDay>, today = localDate()): GoalDay[] {
-  const firstDay = '2026-12-20'
-  const rollingStart = shiftDate(today, -364)
-  const start = rollingStart > firstDay ? rollingStart : firstDay
-  return Array.from({ length: 365 }, (_, index) => {
+  const year = Math.max(2027, Number(today.slice(0, 4)))
+  const start = `${year}-01-01`
+  const length = new Date(year, 1, 29).getMonth() === 1 ? 366 : 365
+  return Array.from({ length }, (_, index) => {
     const date = shiftDate(start, index)
     return (date <= today ? progress.get(date) : undefined) ?? { date, totals: { calories: 0, protein: 0 }, logged: false, caloriesMet: false, proteinMet: false }
   })

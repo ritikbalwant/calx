@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calx copy review</title>
+  <style>
+    :root { font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color-scheme: light; --bg: #fff; --panel: #f7f7f8; --text: #171717; --muted: #65656a; --border: #dedee2; --accent: #7844b9; --accent-bg: #f3edfa; --focus: #7844b9; }
+    :root[data-theme="dark"] { color-scheme: dark; --bg: #0c0c0e; --panel: #171719; --text: #f5f5f6; --muted: #b6b6bd; --border: #34343b; --accent: #c99bf4; --accent-bg: #241a30; --focus: #d3a9ff; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.45; }
+    button, input { font: inherit; }
+    button, a, label { -webkit-tap-highlight-color: transparent; }
+    button, a { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .topbar { border-bottom: 1px solid var(--border); background: var(--bg); }
+    .topbar-inner { max-width: 1540px; margin: auto; padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
+    .wordmark { font-size: 27px; font-weight: 700; line-height: 1; white-space: nowrap; }
+    .wordmark span { color: var(--accent); }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 650; }
+    .theme-control { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .theme-control input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .workspace { max-width: 1540px; margin: auto; padding: 28px 32px 80px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 24px; }
+    .search-label { display: grid; gap: 6px; flex: 1 1 260px; max-width: 520px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .search-label input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); background: var(--panel); font-size: 16px; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+    .selection-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .command { min-height: 44px; padding: 0 15px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-weight: 600; }
+    .command.primary { border-color: var(--text); background: var(--text); color: var(--bg); }
+    .command:hover { background: var(--panel); }
+    .command.primary:hover { opacity: .84; background: var(--text); }
+    .selected-choices { margin-bottom: 20px; color: var(--muted); font-size: 13px; }
+    .selected-choices summary { width: fit-content; cursor: pointer; font-weight: 600; }
+    .selected-choices textarea { display: block; width: 100%; min-height: 160px; margin-top: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
+    .section-nav { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .section-nav a { flex: 0 0 auto; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+    .section-nav a:hover { color: var(--accent); }
+    .section { scroll-margin-top: 20px; padding-top: 36px; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+    .section-heading h2 { margin: 0; font-size: 21px; font-weight: 650; }
+    .section-heading span { color: var(--muted); font-size: 13px; }
+    .column-head, .copy-row { display: grid; grid-template-columns: minmax(125px, .7fr) repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .column-head { padding: 12px 0; color: var(--muted); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border); }
+    .copy-row { align-items: start; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .copy-label { padding-top: 8px; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .choice { display: flex; align-items: flex-start; gap: 9px; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid transparent; border-radius: 6px; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
+    .choice:hover { background: var(--panel); }
+    .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+    .choice input { flex: 0 0 auto; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--accent); }
+    .choice-text { min-width: 0; white-space: pre-wrap; }
+    .choice-caption { display: none; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .empty { color: var(--muted); padding: 28px 0; }
+    .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) {
+      .topbar-inner { padding: 18px 20px; }
+      .workspace { padding: 22px 20px 60px; }
+      .toolbar-actions { margin-left: 0; }
+      .column-head, .copy-row { grid-template-columns: minmax(110px, .7fr) repeat(3, minmax(0, 1fr)); gap: 8px; }
+    }
+    @media (max-width: 620px) {
+      .topbar-inner { padding: 16px; }
+      .brand { gap: 10px; }
+      .brand h1 { font-size: 15px; }
+      .workspace { padding: 20px 16px 48px; }
+      .search-label { max-width: none; }
+      .toolbar-actions { width: 100%; }
+      .column-head { display: none; }
+      .copy-row { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 16px 0; }
+      .copy-label { padding: 0 8px 4px; }
+      .choice { min-height: 44px; }
+      .choice-caption { display: block; }
+      .section { padding-top: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner"><div class="brand"><div class="wordmark">calx<span>.</span></div><h1>Copy review</h1></div><label class="theme-control"><input id="theme" type="checkbox"> Dark mode</label></div></header>
+  <main class="workspace">
+    <div class="toolbar"><label class="search-label">Search copy<input id="search" type="search" placeholder="Search screens or text"></label><div class="toolbar-actions"><span class="selection-count" id="selection-count" aria-live="polite"></span><button class="command" id="reset" type="button">Reset choices</button><button class="command primary" id="download" type="button">Download choices</button></div></div>
+    <details class="selected-choices"><summary>Selected choices</summary><textarea id="choices-preview" aria-label="Selected choices" readonly></textarea></details>
+    <nav class="section-nav" id="section-nav" aria-label="Copy sections"></nav>
+    <div id="sections"></div>
+    <p class="empty" id="empty" hidden>No matching copy.</p>
+    <footer class="footer">Dynamic values are shown in {braces}. Supabase and browser-generated error messages can vary.</footer>
+  </main>
+  <script>
+    const sections = [
+      { title: 'Navigation', items: [
+        ['Brand', 'calx.', 'calx.', 'calx.'],
+        ['Sidebar label', 'YOUR SPACE', 'YOUR SPACE', 'YOUR CALX'],
+        ['Overview navigation', 'Daily overview', 'Daily overview', 'Your day'],
+        ['Mobile overview', 'Today', 'Today', 'Your day'],
+        ['Diary navigation', 'Diary', 'Diary', 'Food diary'],
+        ['Food navigation', 'My foods', 'My foods', 'Food library'],
+        ['Mobile food navigation', 'Foods', 'Foods', 'My foods'],
+        ['History navigation', 'History', 'History', 'Past days'],
+        ['Settings navigation', 'Settings', 'Settings', 'Preferences'],
+        ['Account indicator', 'Your private account', 'Private account', 'Your account'],
+        ['Keyboard skip link', 'Skip to content', 'Skip to content', 'Go to main content'],
+        ['Theme controls', 'Switch to light mode / Switch to dark mode', 'Switch to light mode / Switch to dark mode', 'Use light theme / Use dark theme']
+      ]},
+      { title: 'Sign in and accounts', items: [
+        ['Sign-in title', 'Good to see you again.', 'Welcome back.', 'Good to have you back.'],
+        ['Sign-up title', 'Make yourself at home.', 'Create your account.', 'Let’s get started.'],
+        ['Sign-in subtitle', 'Simple nutrition tracking for the life you actually live.', 'A simpler way to track your daily nutrition.', 'A little more clarity for your everyday nutrition.'],
+        ['Name label', 'First name', 'First name', 'Your first name'],
+        ['Name placeholder', 'Your first name', 'Enter your first name', 'What should we call you?'],
+        ['Email label', 'Email', 'Email address', 'Email'],
+        ['Email placeholder', 'you@example.com', 'you@example.com', 'name@example.com'],
+        ['Password label', 'Password', 'Password', 'Your password'],
+        ['Password placeholder', 'Keep it strong, just like you', 'At least 6 characters', 'Choose a password with at least 6 characters'],
+        ['Password visibility', 'Show password / Hide password', 'Show password / Hide password', 'Show password / Hide password'],
+        ['Sign-in action', 'Sign in', 'Sign in', 'Welcome back'],
+        ['Sign-up action', 'Create account', 'Create account', 'Get started'],
+        ['Forgot password', 'Forgot password?', 'Forgot password?', 'Need a password reset?'],
+        ['Sign-up prompt', 'New to Calx? Create an account', 'New to Calx? Create an account', 'First time here? Create an account'],
+        ['Sign-in prompt', 'Already have an account? Sign in', 'Already have an account? Sign in', 'Have an account? Sign in'],
+        ['Reset request title', 'Reset your password.', 'Reset your password.', 'Let’s get you back in.'],
+        ['Reset request subtitle', 'Enter your email to receive a reset link.', 'Enter your email and we’ll send you a reset link.', 'We’ll email you a link to reset your password.'],
+        ['Reset request action', 'Send reset link', 'Send reset link', 'Email me a reset link'],
+        ['Reset request confirmation', 'If an account exists for this email, a password reset link is on its way.', 'If an account exists for this email, we’ve sent a reset link.', 'If this email has an account, check your inbox for a reset link.'],
+        ['Confirmation email notice', 'Check your email to confirm your account. The confirmation link will open Calx and sign you in.', 'Check your email to confirm your account. Open the link to sign in.', 'One more step: confirm your email to open Calx.'],
+        ['New password title', 'Choose a new password.', 'Choose a new password.', 'Set a new password.'],
+        ['New password labels', 'New password / Confirm password', 'New password / Confirm password', 'New password / Re-enter password'],
+        ['Save password', 'Save password', 'Save password', 'Update password'],
+        ['Password mismatch', 'Passwords do not match.', 'Passwords don’t match. Try again.', 'Those passwords don’t match yet.'],
+        ['Expired link', 'This link is invalid or has expired. Request a new one.', 'This link is invalid or has expired. Request a new one.', 'That link has expired or is invalid. Please request another.'],
+        ['Auth loading', 'Loading Calx…', 'Loading Calx…', 'Opening Calx…'],
+        ['Auth session error', 'Could not load your session: {error}', 'We couldn’t load your session: {error}', 'Your session couldn’t be loaded: {error}']
+      ]},
+      { title: 'Daily overview', items: [
+        ['Today title', 'Small choices. Lasting strength.', 'Small choices. Lasting strength.', 'One day at a time.'],
+        ['Past-day title', 'A look back at your day.', 'A look back at your day.', 'Your day at a glance.'],
+        ['Future-day title', 'A look ahead at your day.', 'A look ahead at your day.', 'Plan for the day ahead.'],
+        ['Overview subtitle', 'Your daily check-in for the little things that add up.', 'Your daily nutrition, all in one place.', 'A little check-in for the things that add up.'],
+        ['Today progress', 'Today’s progress', 'Today’s progress', 'Your progress today'],
+        ['Selected-day progress', '{day} {month}, {year}’s progress', 'Progress for {day} {month}, {year}', '{day} {month}, {year}’s progress'],
+        ['Metric labels', 'Calories / Protein', 'Calories / Protein', 'Calories / Protein'],
+        ['Progress percentage', '{percent}% of daily goal', '{percent}% of your daily goal', '{percent}% of your goal'],
+        ['Remaining metric', '{amount} kcal left / {amount} g left', '{amount} kcal remaining / {amount} g remaining', '{amount} kcal to go / {amount} g to go'],
+        ['Progress accessibility', '{amount} of {goal} {unit}, goal reached', '{amount} of {goal} {unit}, goal reached', '{amount} of {goal} {unit}, goal met']
+      ]},
+      { title: 'Year calendar', items: [
+        ['Calendar title', 'The {count} day picture', 'Your {count}-day picture', 'Your year at a glance'],
+        ['Goals-met count', '{count} / {total} days both goals met', '{count} / {total} days with both goals met', '{count} of {total} days met both goals'],
+        ['Current date', 'Today, {weekday}, {day} {month}', 'Today, {weekday}, {day} {month}', 'Today · {weekday}, {day} {month}'],
+        ['Other date', '{weekday}, {day} {month}', '{weekday}, {day} {month}', '{day} {month} · {weekday}'],
+        ['Scroll hint', 'Scroll to explore', 'Scroll to see more', 'Scroll to explore'],
+        ['Calendar legend', 'Goal met / Goal not met', 'Both goals met / Goals not met', 'Goals met / Not yet met'],
+        ['Date controls', 'Previous day / Select date / Next day', 'Previous day / Select date / Next day', 'Previous day / Choose date / Next day'],
+        ['Calendar day status', '{date}: goal met / goal not met / upcoming / no food logged', '{date}: goals met / goals not met / upcoming / no food logged', '{date}: both goals met / not met / upcoming / no food logged'],
+        ['Calendar navigation', '{count} days of goals from {start} to {end}. Use arrow keys to explore days.', '{count} days from {start} to {end}. Use arrow keys to move between days.', 'Goal calendar, {start} to {end}. Use arrow keys to explore dates.']
+      ]},
+      { title: 'Food diary', items: [
+        ['Diary title', 'Your food diary', 'Your food diary', 'Food diary'],
+        ['Diary subtitle', 'Drag or tap to add foods, then use the handles to reorder.', 'Add foods with Eat or Plan. Use the handles to reorder.', 'Add what you’ve eaten or planned, then arrange it your way.'],
+        ['Food search', 'Search foods...', 'Search foods...', 'Find a food...'],
+        ['Eat action', 'Eat', 'Eat', 'Eaten'],
+        ['Plan action', 'Plan', 'Plan', 'Add to plan'],
+        ['Eat and plan tooltips', 'Add to eaten / Add to planned', 'Add to eaten / Add to planned', 'Add to eaten / Add to your plan'],
+        ['Eat and plan accessibility', 'Add {food} to eaten / Add {food} to planned', 'Add {food} to eaten / Add {food} to planned', 'Mark {food} as eaten / Plan {food}'],
+        ['Eaten heading', 'Eaten', 'Eaten', 'Already eaten'],
+        ['Eaten subtitle', 'What you’ve had', 'What you’ve had', 'Food you’ve eaten'],
+        ['Planned heading', 'Up next', 'Up next', 'Planned'],
+        ['Planned subtitle', 'What you’re planning', 'What you’re planning', 'Food you’ve planned'],
+        ['Section totals', 'EATEN TOTAL / PLANNED TOTAL', 'EATEN TOTAL / PLANNED TOTAL', 'TOTAL EATEN / TOTAL PLANNED'],
+        ['Servings label', 'Servings', 'Servings', 'Number of servings'],
+        ['Serving accessibility', 'Servings of {food}', 'Servings of {food}', 'Number of servings of {food}'],
+        ['Serving controls', 'Decrease servings / Increase servings', 'Decrease servings / Increase servings', 'Fewer servings / More servings'],
+        ['Serving amount description', 'Total quantity: {quantity}', 'Total quantity: {quantity}', 'Total amount: {quantity}'],
+        ['Serving detail tooltip', 'Total: {quantity}; per serving: {serving}', 'Total: {quantity}; per serving: {serving}', 'Total amount: {quantity}; one serving: {serving}'],
+        ['Nutrition accessibility', '{calories} calories, {protein} grams protein', '{calories} calories, {protein} grams protein', '{calories} calories and {protein} grams of protein'],
+        ['Nutrition units', 'kcal / g protein / cal/', 'kcal / g protein / cal/', 'kcal / g protein / cal/'],
+        ['Serving validation', 'Enter a serving amount greater than 0 and no more than 1,000.', 'Enter a serving amount above 0 and no more than 1,000.', 'Servings must be greater than 0 and at most 1,000.'],
+        ['Mark planned as eaten', 'Mark as eaten', 'Mark as eaten', 'Move to eaten'],
+        ['Remove entry', 'Remove {food}', 'Remove {food}', 'Remove {food} from diary'],
+        ['Empty sections, accessible', 'No eaten foods / No planned foods', 'No eaten foods / No planned foods', 'Nothing eaten yet / Nothing planned yet'],
+        ['No picker results', 'No matching foods.', 'No foods found.', 'No foods match your search.'],
+        ['Empty picker', 'Add your first food in My foods to get started.', 'Add a food in My foods to get started.', 'Your saved foods will appear here. Add one in My foods.'],
+        ['Food unavailable', 'That food is no longer available. Refresh and try again.', 'That food is no longer available. Refresh and try again.', 'This food was removed. Refresh to see your current list.']
+      ]},
+      { title: 'My foods', items: [
+        ['Page title', 'Made for your routine.', 'Made for your routine.', 'Your foods, ready when you are.'],
+        ['Page subtitle', 'Save your regular foods once, then add them in a tap.', 'Save foods you eat often and add them whenever you need.', 'Save your go-to foods once, then add them in a tap.'],
+        ['Add food', 'Add a food', 'Add a food', 'Add food'],
+        ['Library heading', 'My foods', 'My foods', 'Your food library'],
+        ['Library subtitle', 'Star favorites and drag handles to reorder.', 'Star favorites and use the handles to reorder.', 'Keep your favorites close and arrange foods your way.'],
+        ['Per-serving label', 'Per {serving}', 'Per {serving}', 'For {serving}'],
+        ['Favorite controls', 'Add to favorites / Remove from favorites', 'Add to favorites / Remove from favorites', 'Save as favorite / Remove favorite'],
+        ['Food actions', 'Edit {food} / Delete {food}', 'Edit {food} / Delete {food}', 'Edit {food} / Remove {food}'],
+        ['Delete confirmation', 'Remove {food} from your food library? Past entries will stay.', 'Remove {food} from your food library? Your diary entries will remain.', 'Remove {food} from My foods? Past diary entries won’t change.'],
+        ['No search matches', 'No foods found / Try another search.', 'No foods found / Try another search.', 'No matches yet / Try a different search.'],
+        ['Empty library', 'Your library is ready / Add the foods you eat often to make tracking a breeze.', 'Your food library is empty / Add a food to get started.', 'Make this space yours / Add the foods you eat often.'],
+        ['Food form eyebrow', 'YOUR FOOD LIBRARY', 'YOUR FOOD LIBRARY', 'MY FOODS'],
+        ['Food form title', 'Add a food / Edit food', 'Add a food / Edit food', 'Add food / Edit food'],
+        ['Food form subtitle', 'Nutrition values are for one serving.', 'Enter nutrition values for one serving.', 'Add the nutrition for one serving.'],
+        ['Food name', 'Food name / e.g. Greek yogurt', 'Food name / e.g. Greek yogurt', 'Name / e.g. Greek yogurt'],
+        ['Serving size', 'Serving size / e.g. 1 bowl or 100 g', 'Serving size / e.g. 1 bowl or 100 g', 'One serving / e.g. 1 bowl or 100 g'],
+        ['Food nutrition fields', 'Calories (kcal) / Protein (g)', 'Calories (kcal) / Protein (g)', 'Calories per serving (kcal) / Protein per serving (g)'],
+        ['Food form validation', 'Enter a name, serving, and valid non-negative nutrition values.', 'Enter a name, serving size, and valid nutrition values of 0 or more.', 'Add a name and serving size. Nutrition values can’t be negative.'],
+        ['Food form actions', 'Cancel / Save food / Saving…', 'Cancel / Save food / Saving…', 'Cancel / Save / Saving…']
+      ]},
+      { title: 'Suggestions', items: [
+        ['Suggestion eyebrow', 'A LITTLE INSPIRATION', 'A LITTLE INSPIRATION', 'FOR THE REST OF YOUR DAY'],
+        ['Suggestion title', 'Make the rest count.', 'Make the rest count.', 'A little inspiration.'],
+        ['Suggestion subtitle', 'Based on your saved foods and what you’ve already planned.', 'Based on your saved foods and remaining goals.', 'Ideas from your saved foods for what’s left that day.'],
+        ['No saved foods', 'Add your usual foods to get personalized ideas here.', 'Add saved foods to see suggestions here.', 'Save your usual foods to see ideas here.'],
+        ['No suggestions', 'Your eaten and planned foods cover your goals, or no saved food is a close fit.', 'Your goals may already be covered, or none of your saved foods are a close fit.', 'No close matches right now. Your eaten and planned foods may already cover your goals.'],
+        ['Suggestion action', 'Plan {food}', 'Plan {food}', 'Add {food} to plan']
+      ]},
+      { title: 'History', items: [
+        ['History title', 'Every day adds up.', 'Every day adds up.', 'A look at your progress.'],
+        ['History subtitle', 'Your logged days from the last 365 days. Select a day to see its diary.', 'Your logged days from the past 365 days. Select a day to open its diary.', 'Look back on the days you logged over the past year.'],
+        ['Logged count', 'LOGGED DAYS / in the last 365 days', 'LOGGED DAYS / in the last 365 days', 'DAYS LOGGED / in the past 365 days'],
+        ['Streak count', 'CURRENT GOAL STREAK / both daily goals met', 'CURRENT GOAL STREAK / both daily goals met', 'CURRENT STREAK / days with both goals met'],
+        ['History list', 'Your history / Most recent days first', 'Your history / Most recent days first', 'Logged days / Most recent first'],
+        ['Empty history', 'Your story starts here / Log your first food and your progress will appear here.', 'No logged days yet / Log food to see your history here.', 'Your story starts here / Your logged days will appear here.']
+      ]},
+      { title: 'Settings and footer', items: [
+        ['Settings title', 'A little more you.', 'A little more you.', 'Make Calx yours.'],
+        ['Settings subtitle', 'Adjust your goals and keep a copy of your data.', 'Manage your goals, account, and data.', 'Set your goals and keep your details up to date.'],
+        ['Goals title', 'Daily goals', 'Daily goals', 'Your daily goals'],
+        ['Goals description', 'Choose the numbers that work for you. These apply to all days shown in Calx.', 'Set daily goals. They apply to all days shown in Calx.', 'Choose your daily targets. Calx uses them for every day shown.'],
+        ['Goal labels', 'Calories per day (kcal) / Protein per day (g)', 'Calories per day (kcal) / Protein per day (g)', 'Daily calories (kcal) / Daily protein (g)'],
+        ['Goal validation', 'Both goals must be greater than zero.', 'Both goals must be greater than zero.', 'Enter a value greater than zero for each goal.'],
+        ['Save goals', 'Save goals', 'Save goals', 'Update goals'],
+        ['Data title', 'Your data', 'Your data', 'Your backup'],
+        ['Backup description', 'Download your foods, diary entries, and current goals as a JSON backup. Keep it somewhere safe.', 'Download a JSON backup of your foods, diary entries, and current goals. Keep it private.', 'Save a private JSON backup of your foods, diary, and current goals.'],
+        ['Backup action', 'Download backup', 'Download backup', 'Export backup'],
+        ['Account heading', 'Signed in as', 'Signed in as', 'Your account'],
+        ['Name save', 'Save name / Saving…', 'Save name / Saving…', 'Update name / Saving…'],
+        ['Name saved', 'First name saved.', 'First name saved.', 'Your name has been updated.'],
+        ['Name validation', 'Enter your first name.', 'Enter your first name.', 'Please enter your first name.'],
+        ['Sign out', 'Sign out', 'Sign out', 'Log out'],
+        ['Footer', 'Made for the long run ✳ One day at a time.', 'Made for the long run ✳ One day at a time.', 'Made for the long run ✳ One day at a time.'],
+        ['Footer credit', 'Designed & developed by Ritik Balwant for a healthier and stronger you', 'Designed & developed by Ritik Balwant for a healthier and stronger you', 'Designed & developed by Ritik Balwant for a healthier and stronger you']
+      ]},
+      { title: 'Shared states and tooltips', items: [
+        ['General loading', 'Loading your space…', 'Loading your space…', 'Getting things ready…'],
+        ['Loading failure', 'Your data could not be loaded. Try again', 'We couldn’t load your data. Try again', 'Your data didn’t load. Please try again.'],
+        ['Retry action', 'Try again', 'Try again', 'Retry'],
+        ['General fallback', 'Something went wrong. Please try again.', 'Something went wrong. Please try again.', 'That didn’t work. Please try again.'],
+        ['Saved but refresh failed', 'Your change was saved, but the latest data could not be loaded. Reload before making more changes. {error}', 'Your change was saved, but the latest data couldn’t be loaded. Reload before making more changes. {error}', 'Saved, but we couldn’t refresh your data. Reload before making more changes. {error}'],
+        ['Migration notice', 'To enable reordering and favorites, run the database update in the Calx README and reload. Your existing tracking still works.', 'To enable reordering and favorites, run the database update in the Calx README, then reload. Your tracking still works.', 'Reordering and favorites need the database update in the Calx README. Reload after applying it; tracking still works.'],
+        ['Missing update error', 'Calx needs the ordering and favorites database update. Run supabase/ordering-and-favorites.sql in your Supabase SQL editor, then reload.', 'Run supabase/ordering-and-favorites.sql in the Supabase SQL editor, then reload to enable reordering and favorites.', 'Reordering and favorites need a database update. Run supabase/ordering-and-favorites.sql in Supabase, then reload.'],
+        ['Connection error', 'Supabase is not configured.', 'Supabase is not configured.', 'Calx is not connected to Supabase.'],
+        ['Setup label', 'ONE QUICK SETUP', 'ONE QUICK SETUP', 'CONNECT CALX'],
+        ['Setup title', 'Let’s get Calx connected.', 'Let’s get Calx connected.', 'Connect Calx to Supabase.'],
+        ['Setup subtitle', 'Calx needs your Supabase project details before it can securely save and sync your data.', 'Add your Supabase project details so Calx can save and sync your data.', 'Connect your Supabase project to save and sync your data.'],
+        ['Setup notice', 'Follow the setup steps in the project README, then restart the app. Your data stays in your own Supabase project.', 'Follow the project README setup steps, then restart Calx. Your data stays in your Supabase project.', 'Complete setup in the project README, then restart Calx. Your data stays in your own Supabase project.'],
+        ['Reorder tooltip', 'Drag to reorder, or use arrow keys', 'Drag to reorder, or use arrow keys', 'Drag or use arrow keys to reorder'],
+        ['Reorder accessible label', 'Reorder {name}. Drag, or use up and down arrow keys.', 'Reorder {name}. Drag or use the up and down arrow keys.', 'Move {name}. Drag or use the up and down arrow keys.'],
+        ['Food reorder confirmation', '{food} reordered in your foods.', '{food} reordered in My foods.', '{food} moved in your food list.'],
+        ['Diary reorder confirmation', '{food} reordered in Eaten / Up next.', '{food} reordered in Eaten / Up next.', '{food} moved in Eaten / Up next.'],
+        ['Dismiss and close', 'Dismiss error / Close', 'Dismiss error / Close', 'Dismiss / Close'],
+        ['Pending actions', 'Please wait… / Saving…', 'Please wait… / Saving…', 'Working… / Saving…']
+      ]}
+    ]
+
+    const sectionNav = document.querySelector('#section-nav')
+    const sectionsElement = document.querySelector('#sections')
+    const countElement = document.querySelector('#selection-count')
+    const search = document.querySelector('#search')
+    const choices = new Map()
+    const rows = []
+    let totalItems = 0
+    let storedChoices = {}
+    try { storedChoices = JSON.parse(localStorage.getItem('calx-copy-review-choices-v1') || '{}') || {} } catch {}
+
+    function saveChoices() {
+      try { localStorage.setItem('calx-copy-review-choices-v1', JSON.stringify(Object.fromEntries([...choices].map(([key, choice]) => [key, choice.option])))) } catch {}
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag)
+      if (className) node.className = className
+      if (text !== undefined) node.textContent = text
+      return node
+    }
+
+    function formattedChoices() {
+      const selected = [...choices.values()]
+      return ['# Calx copy choices', '', ...(selected.length ? selected.flatMap(item => [`## ${item.section}: ${item.label}`, `Current: ${item.current}`, `Choice ${item.option}: ${item.selected}`, '']) : ['No changes selected.'])].join('\n')
+    }
+
+    function updateCount() {
+      countElement.textContent = `${choices.size} of ${totalItems} changes selected`
+      document.querySelector('#choices-preview').value = formattedChoices()
+    }
+
+    sections.forEach((section, sectionIndex) => {
+      const id = `section-${sectionIndex}`
+      const navLink = element('a', '', section.title)
+      navLink.href = `#${id}`
+      sectionNav.append(navLink)
+      const sectionElement = element('section', 'section')
+      sectionElement.id = id
+      const heading = element('div', 'section-heading')
+      heading.append(element('h2', '', section.title), element('span', '', `${section.items.length} items`))
+      sectionElement.append(heading)
+      const columns = element('div', 'column-head')
+      ;['Location', 'Current', 'Option A', 'Option B'].forEach(label => columns.append(element('span', '', label)))
+      sectionElement.append(columns)
+      section.items.forEach((item, itemIndex) => {
+        totalItems += 1
+        const [label, current, optionA, optionB] = item
+        const key = `${sectionIndex}-${itemIndex}`
+        const row = element('div', 'copy-row')
+        row.append(element('div', 'copy-label', label))
+        ;[current, optionA, optionB].forEach((text, optionIndex) => {
+          const choice = element('label', 'choice')
+          const radio = document.createElement('input')
+          radio.type = 'radio'
+          radio.name = `choice-${key}`
+          radio.value = String(optionIndex)
+          const storedOption = storedChoices[key] === 'A' ? 1 : storedChoices[key] === 'B' ? 2 : 0
+          radio.checked = optionIndex === storedOption
+          radio.setAttribute('aria-label', `${label}: ${['Current', 'Option A', 'Option B'][optionIndex]}`)
+          if (radio.checked && optionIndex !== 0 && text !== current) choices.set(key, { section: section.title, label, current, selected: text, option: optionIndex === 1 ? 'A' : 'B' })
+          radio.addEventListener('change', () => {
+            if (optionIndex === 0 || text === current) choices.delete(key)
+            else choices.set(key, { section: section.title, label, current, selected: text, option: optionIndex === 1 ? 'A' : 'B' })
+            saveChoices()
+            updateCount()
+          })
+          const content = element('span', 'choice-text')
+          content.append(element('span', 'choice-caption', ['Current', 'Option A', 'Option B'][optionIndex]), document.createTextNode(text))
+          choice.append(radio, content)
+          row.append(choice)
+        })
+        sectionElement.append(row)
+        rows.push({ row, sectionElement, navLink, searchable: `${section.title} ${item.join(' ')}`.toLowerCase() })
+      })
+      sectionsElement.append(sectionElement)
+    })
+    updateCount()
+
+    search.addEventListener('input', () => {
+      const term = search.value.trim().toLowerCase()
+      rows.forEach(item => { item.row.hidden = !item.searchable.includes(term) })
+      sections.forEach((section, index) => {
+        const sectionRows = rows.filter(item => item.sectionElement.id === `section-${index}`)
+        const visible = sectionRows.some(item => !item.row.hidden)
+        sectionRows[0].sectionElement.hidden = !visible
+        sectionRows[0].navLink.hidden = !visible
+      })
+      document.querySelector('#empty').hidden = rows.some(item => !item.row.hidden)
+    })
+
+    document.querySelector('#reset').addEventListener('click', () => {
+      choices.clear()
+      rows.forEach(item => { item.row.querySelector('input[value="0"]').checked = true })
+      saveChoices()
+      updateCount()
+    })
+
+    document.querySelector('#download').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([formattedChoices()], { type: 'text/markdown;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'calx-copy-choices.md'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    })
+
+    document.querySelector('#theme').addEventListener('change', event => {
+      document.documentElement.dataset.theme = event.target.checked ? 'dark' : 'light'
+    })
+  </script>
+</body>
+</html>
