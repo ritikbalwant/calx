@@ -58,6 +58,8 @@ Open the displayed local URL, create an account, and confirm the email if prompt
 
 The workflow assumes a project site at `/REPOSITORY/`. For a user/organization site such as `USERNAME.github.io`, change `VITE_BASE_PATH` in `.github/workflows/deploy.yml` to `/`. Update the Supabase Site URL if your final address differs.
 
+On a phone or tablet, use your browser's **Add to Home Screen** option to add Calx with its wordmark icon. Calx offers light and dark icons based on the device appearance when adding the shortcut, though browser support varies. Home-screen shortcuts may not update automatically when the device appearance changes; remove and add the shortcut again in the desired mode if needed. Re-add an existing shortcut after deployment to replace its old icon.
+
 ## Maintenance
 
 Run `npm test` for focused calculation tests and `npm run build` for type-checking and a production build. Food entries store nutrition snapshots in `entries`; `foods` is the editable library, and `goals` stores current targets. All three tables are scoped to the signed-in user by Supabase row-level security. The app intentionally uses simple rules rather than sending your food history to an AI service.
