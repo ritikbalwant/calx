@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="A calmer way to keep track of your daily nutrition." />
+    <link id="favicon" rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%icon-192.png" />
+    <link id="touch-icon" rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
+    <link id="manifest" rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <script>
+      if (window.matchMedia) {
+        const appearance = window.matchMedia('(prefers-color-scheme: dark)')
+        const updateIcons = () => {
+          document.getElementById('favicon').href = appearance.matches ? '%BASE_URL%icon-dark-192.png' : '%BASE_URL%icon-192.png'
+          document.getElementById('touch-icon').href = appearance.matches ? '%BASE_URL%apple-touch-icon-dark.png' : '%BASE_URL%apple-touch-icon.png'
+          document.getElementById('manifest').href = appearance.matches ? '%BASE_URL%manifest-dark.webmanifest' : '%BASE_URL%manifest.webmanifest'
+        }
+        updateIcons()
+        appearance.addEventListener('change', updateIcons)
+      }
+    </script>
     <title>Calx — nutrition, simply</title>
   </head>
   <body>
